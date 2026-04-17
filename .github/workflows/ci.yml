@@ -1,0 +1,38 @@
+name: microservices-ci
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 拉代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. 登录 Docker Hub
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # 3. build + push user-service
+      - name: Build & Push user-service
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/user-service:latest ./user-service
+          docker push ${{ secrets.DOCKER_USERNAME }}/user-service:latest
+
+      # 4. build + push order-service
+      - name: Build & Push order-service
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/order-service:latest ./order-service
+          docker push ${{ secrets.DOCKER_USERNAME }}/order-service:latest
+
+      # 5. 完成提示
+      - name: Done
+        run: echo "CI/CD finished successfully 🚀"
